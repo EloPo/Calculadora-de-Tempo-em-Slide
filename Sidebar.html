@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Calculadora de Tempo</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Google Sans', Roboto, Arial, sans-serif;
+      font-size: 13px;
+      color: #202124;
+      background: #fff;
+      padding: 0;
+    }
+
+    /* ---- Header ---- */
+    .header {
+      background: #1a73e8;
+      color: #fff;
+      padding: 14px 16px 12px;
+    }
+    .header h1 {
+      font-size: 15px;
+      font-weight: 500;
+      letter-spacing: .1px;
+    }
+    .header p {
+      font-size: 11px;
+      opacity: .85;
+      margin-top: 2px;
+    }
+
+    /* ---- Sections ---- */
+    .section {
+      padding: 14px 16px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    .section-title {
+      font-size: 11px;
+      font-weight: 600;
+      color: #5f6368;
+      text-transform: uppercase;
+      letter-spacing: .5px;
+      margin-bottom: 10px;
+    }
+
+    /* ---- Labels & Inputs ---- */
+    .field { margin-bottom: 10px; }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: #3c4043;
+      margin-bottom: 3px;
+    }
+    .field input[type="number"],
+    .field select {
+      width: 100%;
+      height: 32px;
+      border: 1px solid #dadce0;
+      border-radius: 4px;
+      padding: 0 8px;
+      font-size: 13px;
+      color: #202124;
+      background: #fff;
+      outline: none;
+    }
+    .field input[type="number"]:focus,
+    .field select:focus {
+      border-color: #1a73e8;
+      box-shadow: 0 0 0 2px rgba(26,115,232,.15);
+    }
+
+    /* Range slider */
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .range-wrap input[type="range"] {
+      flex: 1;
+      accent-color: #1a73e8;
+    }
+    .range-val {
+      min-width: 36px;
+      text-align: right;
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a73e8;
+    }
+
+    /* ---- Botão calcular ---- */
+    .btn-calcular {
+      width: 100%;
+      height: 36px;
+      background: #1a73e8;
+      color: #fff;
+      border: none;
+      border-radius: 4px;
+      font-size: 13px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background .15s;
+      margin: 14px 0 0;
+    }
+    .btn-calcular:hover { background: #1557b0; }
+    .btn-calcular:active { background: #0d47a1; }
+    .btn-calcular:disabled { background: #9aa0a6; cursor: default; }
+
+    /* ---- Cards de resultado ---- */
+    .resultado-header {
+      padding: 14px 16px 8px;
+      background: #f8f9fa;
+      border-bottom: 1px solid #e8eaed;
+    }
+    .resultado-titulo {
+      font-size: 12px;
+      color: #5f6368;
+      margin-bottom: 6px;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .resultado-total {
+      font-size: 28px;
+      font-weight: 300;
+      color: #1a73e8;
+      line-height: 1.1;
+    }
+    .resultado-total span {
+      font-size: 13px;
+      color: #5f6368;
+      font-weight: 400;
+    }
+
+    .stats-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      padding: 12px 16px;
+      border-bottom: 1px solid #e8eaed;
+    }
+    .stat-card {
+      background: #fff;
+      border: 1px solid #e8eaed;
+      border-radius: 8px;
+      padding: 10px 12px;
+    }
+    .stat-card .stat-label {
+      font-size: 10px;
+      color: #5f6368;
+      text-transform: uppercase;
+      letter-spacing: .4px;
+    }
+    .stat-card .stat-value {
+      font-size: 18px;
+      font-weight: 500;
+      color: #202124;
+      margin-top: 2px;
+    }
+
+    /* ---- Lista de slides ---- */
+    .slides-lista {
+      padding: 12px 16px;
+    }
+    .slide-item {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      padding: 8px 0;
+      border-bottom: 1px solid #f1f3f4;
+    }
+    .slide-item:last-child { border-bottom: none; }
+    .slide-num {
+      min-width: 22px;
+      height: 22px;
+      background: #e8f0fe;
+      color: #1a73e8;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 10px;
+      font-weight: 600;
+      flex-shrink: 0;
+      margin-top: 1px;
+    }
+    .slide-info { flex: 1; min-width: 0; }
+    .slide-titulo {
+      font-size: 12px;
+      font-weight: 500;
+      color: #202124;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+    .slide-meta {
+      font-size: 11px;
+      color: #5f6368;
+      margin-top: 2px;
+    }
+    .slide-tempo {
+      font-size: 12px;
+      font-weight: 600;
+      color: #1a73e8;
+      flex-shrink: 0;
+      margin-top: 2px;
+    }
+
+    /* ---- Barra de progresso por slide ---- */
+    .slide-bar {
+      height: 3px;
+      background: #e8eaed;
+      border-radius: 2px;
+      margin-top: 4px;
+      overflow: hidden;
+    }
+    .slide-bar-fill {
+      height: 100%;
+      background: #1a73e8;
+      border-radius: 2px;
+      transition: width .3s;
+    }
+
+    /* ---- Estado vazio / loading ---- */
+    .empty-state {
+      padding: 32px 16px;
+      text-align: center;
+      color: #5f6368;
+    }
+    .empty-state .icon {
+      font-size: 32px;
+      margin-bottom: 8px;
+    }
+    .empty-state p { font-size: 12px; line-height: 1.6; }
+
+    .loading {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 20px;
+      color: #5f6368;
+      font-size: 12px;
+    }
+    .spinner {
+      width: 16px; height: 16px;
+      border: 2px solid #e8eaed;
+      border-top-color: #1a73e8;
+      border-radius: 50%;
+      animation: spin .7s linear infinite;
+    }
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    /* ---- Erro ---- */
+    .alert-error {
+      margin: 12px 16px;
+      background: #fce8e6;
+      border: 1px solid #f28b82;
+      border-radius: 4px;
+      padding: 10px 12px;
+      font-size: 12px;
+      color: #c5221f;
+    }
+
+    /* ---- Chips de perfil ---- */
+    .perfis {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .chip {
+      height: 28px;
+      padding: 0 12px;
+      border: 1px solid #dadce0;
+      border-radius: 14px;
+      font-size: 12px;
+      cursor: pointer;
+      background: #fff;
+      color: #3c4043;
+      display: flex;
+      align-items: center;
+      transition: all .15s;
+      user-select: none;
+    }
+    .chip.ativo {
+      background: #e8f0fe;
+      border-color: #1a73e8;
+      color: #1a73e8;
+      font-weight: 500;
+    }
+    .chip:hover:not(.ativo) { background: #f8f9fa; }
+
+    /* ---- Tabs ---- */
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid #e8eaed;
+    }
+    .tab {
+      flex: 1;
+      height: 36px;
+      border: none;
+      background: none;
+      font-size: 12px;
+      font-weight: 500;
+      color: #5f6368;
+      cursor: pointer;
+      border-bottom: 2px solid transparent;
+      transition: all .15s;
+    }
+    .tab.ativo {
+      color: #1a73e8;
+      border-bottom-color: #1a73e8;
+    }
+
+    .tab-content { display: none; }
+    .tab-content.ativo { display: block; }
+
+    #resultados { display: none; }
+    #resultados.visivel { display: block; }
+  </style>
+</head>
+<body>
+
+<!-- CABEÇALHO -->
+<div class="header">
+  <h1>⏱️ Calculadora de Tempo</h1>
+  <p>Estime a duração da sua apresentação</p>
+</div>
+
+<!-- CONFIGURAÇÕES -->
+<div class="section">
+  <div class="section-title">Perfil do Apresentador</div>
+  <div class="perfis">
+    <div class="chip ativo" data-wpm="110" onclick="selecionarPerfil(this)">🐢 Pausado</div>
+    <div class="chip" data-wpm="130" onclick="selecionarPerfil(this)">🚶 Normal</div>
+    <div class="chip" data-wpm="160" onclick="selecionarPerfil(this)">🏃 Ágil</div>
+    <div class="chip" data-wpm="180" onclick="selecionarPerfil(this)">⚡ Rápido</div>
+  </div>
+
+  <div class="field">
+    <label>Palavras por minuto (fala)</label>
+    <div class="range-wrap">
+      <input type="range" id="wpm" min="60" max="250" value="110"
+             oninput="document.getElementById('wpm-val').textContent=this.value">
+      <span class="range-val" id="wpm-val">110</span>
+    </div>
+  </div>
+</div>
+
+<div class="section">
+  <div class="section-title">Tempo por Elemento</div>
+
+  <div class="field">
+    <label>⏸️ Pausa entre slides (seg)</label>
+    <div class="range-wrap">
+      <input type="range" id="pausa" min="0" max="30" value="5"
+             oninput="document.getElementById('pausa-val').textContent=this.value">
+      <span class="range-val" id="pausa-val">5</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>🖼️ Tempo por imagem (seg)</label>
+    <div class="range-wrap">
+      <input type="range" id="img-tempo" min="5" max="60" value="15"
+             oninput="document.getElementById('img-val').textContent=this.value">
+      <span class="range-val" id="img-val">15</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>📊 Tempo por tabela (seg)</label>
+    <div class="range-wrap">
+      <input type="range" id="tbl-tempo" min="10" max="120" value="30"
+             oninput="document.getElementById('tbl-val').textContent=this.value">
+      <span class="range-val" id="tbl-val">30</span>
+    </div>
+  </div>
+
+  <div class="field">
+    <label>🎬 Tempo por vídeo (seg)</label>
+    <div class="range-wrap">
+      <input type="range" id="vid-tempo" min="10" max="300" value="60"
+             oninput="document.getElementById('vid-val').textContent=this.value">
+      <span class="range-val" id="vid-val">60</span>
+    </div>
+  </div>
+
+  <button class="btn-calcular" id="btn-calcular" onclick="calcular()">
+    🔍 Analisar Apresentação
+  </button>
+</div>
+
+<!-- RESULTADOS -->
+<div id="resultados">
+
+  <div id="loading" class="loading" style="display:none">
+    <div class="spinner"></div>
+    Analisando slides...
+  </div>
+
+  <div id="erro" class="alert-error" style="display:none"></div>
+
+  <div id="resultado-conteudo" style="display:none">
+
+    <!-- Total geral -->
+    <div class="resultado-header">
+      <div class="resultado-titulo" id="res-titulo">—</div>
+      <div class="resultado-total" id="res-total">—</div>
+      <div style="font-size:11px;color:#5f6368;margin-top:4px;" id="res-sub">—</div>
+    </div>
+
+    <!-- Cards de estatísticas -->
+    <div class="stats-grid">
+      <div class="stat-card">
+        <div class="stat-label">Slides</div>
+        <div class="stat-value" id="stat-slides">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Palavras</div>
+        <div class="stat-value" id="stat-palavras">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Imagens</div>
+        <div class="stat-value" id="stat-imagens">—</div>
+      </div>
+      <div class="stat-card">
+        <div class="stat-label">Tabelas/Vídeos</div>
+        <div class="stat-value" id="stat-outros">—</div>
+      </div>
+    </div>
+
+    <!-- Tabs: Resumo / Por slide -->
+    <div class="tabs">
+      <button class="tab ativo" onclick="mudarTab('resumo', this)">Resumo</button>
+      <button class="tab" onclick="mudarTab('por-slide', this)">Por Slide</button>
+    </div>
+
+    <div id="tab-resumo" class="tab-content ativo">
+      <div class="slides-lista" id="resumo-conteudo">
+        <!-- preenchido por JS -->
+      </div>
+    </div>
+
+    <div id="tab-por-slide" class="tab-content">
+      <div class="slides-lista" id="por-slide-conteudo">
+        <!-- preenchido por JS -->
+      </div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ESTADO VAZIO INICIAL -->
+<div id="empty-state" class="empty-state">
+  <div class="icon">📊</div>
+  <p>Configure os parâmetros acima<br>e clique em <strong>Analisar Apresentação</strong><br>para calcular o tempo estimado.</p>
+</div>
+
+<script>
+  var ultimoResultado = null;
+  var tabAtiva = 'resumo';
+
+  function selecionarPerfil(el) {
+    document.querySelectorAll('.chip').forEach(function(c) { c.classList.remove('ativo'); });
+    el.classList.add('ativo');
+    var wpm = parseInt(el.dataset.wpm);
+    var slider = document.getElementById('wpm');
+    slider.value = wpm;
+    document.getElementById('wpm-val').textContent = wpm;
+  }
+
+  function mudarTab(tab, btn) {
+    tabAtiva = tab;
+    document.querySelectorAll('.tab').forEach(function(t) { t.classList.remove('ativo'); });
+    document.querySelectorAll('.tab-content').forEach(function(c) { c.classList.remove('ativo'); });
+    btn.classList.add('ativo');
+    document.getElementById('tab-' + tab).classList.add('ativo');
+  }
+
+  function calcular() {
+    var btn = document.getElementById('btn-calcular');
+    btn.disabled = true;
+    btn.textContent = '⏳ Calculando...';
+
+    document.getElementById('empty-state').style.display = 'none';
+    document.getElementById('resultados').classList.add('visivel');
+    document.getElementById('loading').style.display = 'flex';
+    document.getElementById('erro').style.display = 'none';
+    document.getElementById('resultado-conteudo').style.display = 'none';
+
+    var config = {
+      palavrasPorMinuto: parseInt(document.getElementById('wpm').value),
+      pausaEntreSlides: parseInt(document.getElementById('pausa').value),
+      segundosPorImagem: parseInt(document.getElementById('img-tempo').value),
+      segundosPorTabela: parseInt(document.getElementById('tbl-tempo').value),
+      segundosPorVideo: parseInt(document.getElementById('vid-tempo').value)
+    };
+
+    google.script.run
+      .withSuccessHandler(function(resultado) {
+        btn.disabled = false;
+        btn.textContent = '🔄 Recalcular';
+        document.getElementById('loading').style.display = 'none';
+
+        if (!resultado.sucesso) {
+          document.getElementById('erro').style.display = 'block';
+          document.getElementById('erro').textContent = 'Erro: ' + resultado.erro;
+          return;
+        }
+
+        ultimoResultado = resultado;
+        renderizarResultado(resultado);
+        document.getElementById('resultado-conteudo').style.display = 'block';
+      })
+      .withFailureHandler(function(err) {
+        btn.disabled = false;
+        btn.textContent = '🔄 Recalcular';
+        document.getElementById('loading').style.display = 'none';
+        document.getElementById('erro').style.display = 'block';
+        document.getElementById('erro').textContent = 'Falha ao executar: ' + err.message;
+      })
+      .calcularTempo(config);
+  }
+
+  function renderizarResultado(r) {
+    // Header
+    document.getElementById('res-titulo').textContent = r.titulo;
+    document.getElementById('res-total').innerHTML =
+      r.totalFormatado + ' <span>total estimado</span>';
+
+    var minutos = Math.round(r.totalSegundos / 60);
+    document.getElementById('res-sub').textContent =
+      r.totalSlides + ' slides • ' + r.wpmUsado + ' pal/min • aprox. ' + minutos + ' min';
+
+    // Stats gerais
+    document.getElementById('stat-slides').textContent = r.totalSlides;
+    var totalPalavras = r.slides.reduce(function(a,s){ return a + s.totalPalavras; }, 0);
+    var totalImagens  = r.slides.reduce(function(a,s){ return a + s.numImagens; }, 0);
+    var totalTabVid   = r.slides.reduce(function(a,s){ return a + s.numTabelas + s.numVideos; }, 0);
+    document.getElementById('stat-palavras').textContent = totalPalavras.toLocaleString('pt-BR');
+    document.getElementById('stat-imagens').textContent  = totalImagens;
+    document.getElementById('stat-outros').textContent   = totalTabVid;
+
+    // Aba Resumo — distribuição do tempo
+    var maxSeg = Math.max.apply(null, r.slides.map(function(s){ return s.totalSegundos; }));
+
+    var resumoHtml = '';
+    r.slides.forEach(function(slide) {
+      var pct = maxSeg > 0 ? Math.round((slide.totalSegundos / maxSeg) * 100) : 0;
+      var cor = pct > 80 ? '#d93025' : pct > 50 ? '#f9ab00' : '#1a73e8';
+      resumoHtml += '<div class="slide-item">' +
+        '<div class="slide-num">' + slide.numero + '</div>' +
+        '<div class="slide-info">' +
+          '<div class="slide-titulo">' + escapeHtml(slide.titulo) + '</div>' +
+          '<div class="slide-bar"><div class="slide-bar-fill" style="width:' + pct + '%;background:' + cor + ';"></div></div>' +
+        '</div>' +
+        '<div class="slide-tempo">' + slide.totalFormatado + '</div>' +
+      '</div>';
+    });
+    document.getElementById('resumo-conteudo').innerHTML = resumoHtml;
+
+    // Aba Por Slide — detalhes
+    var porSlideHtml = '';
+    r.slides.forEach(function(slide) {
+      var meta = [];
+      if (slide.totalPalavras > 0) meta.push(slide.totalPalavras + ' palavras');
+      if (slide.numImagens > 0)    meta.push(slide.numImagens + ' imagem(ns)');
+      if (slide.numTabelas > 0)    meta.push(slide.numTabelas + ' tabela(s)');
+      if (slide.numVideos > 0)     meta.push(slide.numVideos + ' vídeo(s)');
+
+      var detalhes = [];
+      if (slide.tempoFala > 0)     detalhes.push('fala: ' + slide.tempoFala + 's');
+      if (slide.tempoImagens > 0)  detalhes.push('imgs: ' + slide.tempoImagens + 's');
+      if (slide.tempoTabelas > 0)  detalhes.push('tbls: ' + slide.tempoTabelas + 's');
+      if (slide.tempoVideos > 0)   detalhes.push('vids: ' + slide.tempoVideos + 's');
+
+      porSlideHtml += '<div class="slide-item">' +
+        '<div class="slide-num">' + slide.numero + '</div>' +
+        '<div class="slide-info">' +
+          '<div class="slide-titulo">' + escapeHtml(slide.titulo) + '</div>' +
+          '<div class="slide-meta">' + (meta.join(' · ') || 'sem conteúdo detectado') + '</div>' +
+          (detalhes.length ? '<div class="slide-meta" style="color:#1a73e8;">' + detalhes.join(' · ') + '</div>' : '') +
+        '</div>' +
+        '<div class="slide-tempo">' + slide.totalFormatado + '</div>' +
+      '</div>';
+    });
+    document.getElementById('por-slide-conteudo').innerHTML = porSlideHtml;
+  }
+
+  function escapeHtml(str) {
+    return String(str)
+      .replace(/&/g,'&amp;')
+      .replace(/</g,'&lt;')
+      .replace(/>/g,'&gt;')
+      .replace(/"/g,'&quot;');
+  }
+</script>
+</body>
+</html>
